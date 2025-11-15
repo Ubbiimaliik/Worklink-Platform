@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="pageTitle">Worklink Worker Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* --- THEME OVERRIDES: BLUE/GOLD (Worker Dashboard Theme) --- */
+        :root {
+            --primary-color: #1e3a8a; /* Deep Blue */
+            --secondary-color: #fbbf24; /* Amber/Gold Accent */
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --worklink-yellow: #fbbf24;
+        }
+        /* Custom styles for the gradient header */
+        .header-gradient {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-blue)); /* Dark Blue to Light Blue */
+        }
+        /* Custom style for the tiles to mimic the rounded/soft look */
+        .tile-icon {
+            color: var(--worklink-yellow); 
+            background-color: #fef3c7; 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid var(--worklink-yellow);
+        }
+        /* Overriding Tailwind configuration */
+        .text-primary-blue { color: var(--primary-color) !important; }
+        .text-worklink-yellow { color: var(--worklink-yellow) !important; }
+    </style>
+    <script>
+        // Tailwind configuration for custom font and colors
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary-blue': '#1e3a8a',
+                        'secondary-blue': '#3b82f6',
+                        'worklink-yellow': '#fbbf24',
+                    }
+                }
+            }
+        }
+
+        // --- TRANSLATION DATA ---
+        const translations = {
+            en: {
+                pageTitle: "Worker Dashboard", welcome: "Welcome back, Worker!", 
+                cardProfile: "My Profile", cardCurrentTask: "Current Task", cardJobHistory: "Job History", 
+                cardEarnings: "My Earnings", cardRatings: "Ratings & Reviews", cardDocuments: "My Documents",
+                cardSupport: "Support Center", cardCommunity: "Community",
+                statAvgRating: "Average Rating", statCompletedJobs: "Completed Jobs",
+                statPendingPayout: "Pending Payout", statActiveTask: "Active Task",
+            },
+            hi: {
+                pageTitle: "श्रमिक डैशबोर्ड", welcome: "वापस स्वागत है, श्रमिक!", 
+                cardProfile: "मेरी प्रोफ़ाइल", cardCurrentTask: "वर्तमान कार्य", cardJobHistory: "कार्य इतिहास", 
+                cardEarnings: "मेरी कमाई", cardRatings: "रेटिंग और समीक्षाएँ", cardDocuments: "मेरे दस्तावेज़",
+                cardSupport: "सहायता केंद्र", cardCommunity: "समुदाय",
+                statAvgRating: "औसत रेटिंग", statCompletedJobs: "पूरे हुए कार्य",
+                statPendingPayout: "लंबित भुगतान", statActiveTask: "सक्रिय कार्य",
+            },
+            pa: {
+                pageTitle: "ਵਰਕਰ ਡੈਸ਼ਬੋਰਡ", welcome: "ਜੀ ਆਇਆਂ ਨੂੰ, ਵਰਕਰ!", 
+                cardProfile: "ਮੇਰੀ ਪ੍ਰੋਫਾਈਲ", cardCurrentTask: "ਮੌਜੂਦਾ ਕਾਰਜ", cardJobHistory: "ਕੰਮ ਦਾ ਇਤਿਹਾਸ", 
+                cardEarnings: "ਮੇਰੀ ਕਮਾਈ", cardRatings: "ਰੇਟਿੰਗਾਂ ਅਤੇ ਸਮੀਖਿਆਵਾਂ", cardDocuments: "ਮੇਰੇ ਦਸਤਾਵੇਜ਼",
+                cardSupport: "ਸਹਾਇਤਾ ਕੇਂਦਰ", cardCommunity: "ਕਮਿਊਨਿਟੀ",
+                statAvgRating: "ਔਸਤ ਰੇਟਿੰਗ", statCompletedJobs: "ਪੂਰੇ ਹੋਏ ਕੰਮ",
+                statPendingPayout: "ਬਕਾਇਆ ਭੁਗਤਾਨ", statActiveTask: "ਕਿਰਿਆਸ਼ੀਲ ਕਾਰਜ",
+            }
+        };
+
+        // --- GLOBAL STATE ---
+        let currentLang = localStorage.getItem('worklink_language') || 'en';
+        const workerName = "Sukhwinder S."; // Mock worker name
+
+        // --- CORE FUNCTIONS ---
+        function updateLanguage(newLang) {
+            currentLang = newLang;
+            localStorage.setItem('worklink_language', newLang);
+            updateUITranslations(newLang);
+        }
+
+        function updateUITranslations(lang) {
+            const langTexts = translations[lang] || translations['en'];
+            
+            // 1. Update Title and Welcome Message
+            document.title = langTexts.pageTitle;
+            document.querySelector('[data-key="pageTitle"]').textContent = langTexts.pageTitle;
+            document.querySelector('[data-key="welcome"]').textContent = langTexts.welcome.replace('Worker', workerName);
+
+            // 2. Update Tile Labels
+            document.querySelector('[data-key="cardProfile"]').textContent = langTexts.cardProfile;
+            document.querySelector('[data-key="cardCurrentTask"]').textContent = langTexts.cardCurrentTask;
+            document.querySelector('[data-key="cardJobHistory"]').textContent = langTexts.cardJobHistory;
+            document.querySelector('[data-key="cardEarnings"]').textContent = langTexts.cardEarnings;
+            document.querySelector('[data-key="cardRatings"]').textContent = langTexts.cardRatings;
+            document.querySelector('[data-key="cardDocuments"]').textContent = langTexts.cardDocuments;
+            document.querySelector('[data-key="cardSupport"]').textContent = langTexts.cardSupport;
+            document.querySelector('[data-key="cardCommunity"]').textContent = langTexts.cardCommunity;
+
+            // 3. Update Quick Stats Labels
+            document.querySelector('[data-key="statAvgRating"]').textContent = langTexts.statAvgRating;
+            document.querySelector('[data-key="statCompletedJobs"]').textContent = langTexts.statCompletedJobs;
+            document.querySelector('[data-key="statPendingPayout"]').textContent = langTexts.statPendingPayout;
+            document.querySelector('[data-key="statActiveTask"]').textContent = langTexts.statActiveTask;
+            
+            // 4. Update Language Selector if it exists
+            const langSelect = document.getElementById('language-select');
+            if (langSelect) langSelect.value = lang;
+        }
+
+
+        // Function to render Lucide icons after page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Lucide Icons
+            lucide.createIcons();
+            
+            // Initialize Language
+            const langSelect = document.createElement('select');
+            langSelect.id = 'language-select';
+            langSelect.className = 'p-2 rounded-full border border-white text-white bg-white/20 transition cursor-pointer text-sm';
+            langSelect.onchange = (e) => updateLanguage(e.target.value);
+
+            ['en', 'hi', 'pa'].forEach(code => {
+                const option = document.createElement('option');
+                option.value = code;
+                option.textContent = { en: 'English', hi: 'हिन्दी', pa: 'ਪੰਜਾਬੀ' }[code];
+                langSelect.appendChild(option);
+            });
+            
+            const rightUtilityDiv = document.querySelector('.header-right-utility');
+            if (rightUtilityDiv) {
+                 rightUtilityDiv.appendChild(langSelect);
+            }
+            
+            updateLanguage(currentLang);
+
+            // Example of tile click handler (using the provided logic)
+            document.querySelectorAll('.dashboard-tile').forEach(tile => {
+                tile.addEventListener('click', function() {
+                    const linkText = this.querySelector('p').textContent;
+                    const messageBox = document.getElementById('message-box');
+                    messageBox.textContent = `Navigating to: ${linkText}`;
+                    messageBox.classList.remove('hidden');
+                    setTimeout(() => {
+                        messageBox.classList.add('hidden');
+                    }, 2000);
+                });
+            });
+        });
+        
+        window.logOut = function() {
+            alert("Logging out and returning to Gateway.");
+            window.location.href = "2Gateway.html";
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col font-sans">
+
+    <div id="message-box" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-green-500 text-white p-3 rounded-lg shadow-xl z-50 transition-opacity duration-300 hidden">
+    </div>
+
+    <header class="header-gradient text-white shadow-lg p-4 sticky top-0 z-10">
+        <div class="flex justify-between items-center max-w-7xl mx-auto">
+            <div class="flex items-center space-x-4">
+                <button class="p-2 rounded-full hover:bg-white/20 transition" title="Menu" aria-label="Menu">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                <h1 class="text-xl md:text-2xl font-semibold">
+                    Worklink Dashboard
+                </h1>
+            </div>
+            
+            <div class="flex space-x-2 header-right-utility">
+                <button class="p-2 rounded-full hover:bg-white/20 transition" title="Mail" aria-label="Mail">
+                    <i data-lucide="mail" class="w-6 h-6"></i>
+                </button>
+                <button class="p-2 rounded-full hover:bg-white/20 transition" title="Settings" aria-label="Settings">
+                    <i data-lucide="settings" class="w-6 h-6"></i>
+                </button>
+                </div>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 md:p-8">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-xl font-semibold mb-6 text-gray-700" data-key="welcome">Welcome back, Worker!</h2>
+            
+            <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+                
+                <div class="dashboard-tile cursor-pointer p-3 md:p-4 flex flex-col items-center text-center bg-white rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-1" data-link="/profile">
+                    <div class="tile-icon">
+                        <i data-lucide="user-circle" class="w-6 h-6"></i>
+                    </div>
+                    <p class="mt-3 text-sm font-medium text-gray-700" data-key="cardProfile">My Profile</p>
+                </div>
+
+                <div class="dashboard-tile cursor-pointer p-3 md:p-4 flex flex-col items-center text-center bg-white rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-1" data-link="/current-task">
+                    <div class="tile-icon">
+                        <i data-lucide="map-pin" class="w-6 h-6"></i>
+                    </div>
+                    <p class="mt-3 text-sm font-medium text-gray-700" data-key="cardCurrentTask">Current Task</p>
+                </div>
+
+                <div class="dashboard-tile cursor-pointer p-3 md:p-4 flex flex-col items-center text-center bg-white rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-1" data-link="/history">
+                    <div class="tile-icon">
+                        <i data-lucide="clock-history" class="w-6 h-6"></i>
+                    </div>
+                    <p class="mt-3 text-sm font-medium text-gray-700" data-key="cardJobHistory">Job History</p>
+                </div>
+
+                <div class="dashboard-tile cursor-pointer p-3 md:p-4 flex flex-col items-center text-center bg-white rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-1" data-link="/earnings">
+                    <div class="tile-icon">
+                        <i data-lucide="wallet" class="w-6 h-6"></i>
+                    </div>
+                    <p class="mt-3 text-sm font-medium text-gray-700" data-key="cardEarnings">My Earnings</p>
+                </div>
+
+                <div class="dashboard-tile cursor-pointer p-3 md:p-4 flex flex-col items-center text-center bg-white rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-1" data-link="/ratings">
+                    <div class="tile-icon">
+                        <i data-lucide="star" class="w-6 h-6"></i>
+                    </div>
+                    <p class="mt-3 text-sm font-medium text-gray-700" data-key="cardRatings">Ratings & Reviews</p>
+                </div>
+
+                <div class="dashboard-tile cursor-pointer p-3 md:p-4 flex flex-col items-center text-center bg-white rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-1" data-link="/documents">
+                    <div class="tile-icon">
+                        <i data-lucide="file-text" class="w-6 h-6"></i>
+                    </div>
+                    <p class="mt-3 text-sm font-medium text-gray-700" data-key="cardDocuments">My Documents</p>
+                </div>
+
+                <div class="dashboard-tile cursor-pointer p-3 md:p-4 flex flex-col items-center text-center bg-white rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-1" data-link="/support">
+                    <div class="tile-icon">
+                        <i data-lucide="help-circle" class="w-6 h-6"></i>
+                    </div>
+                    <p class="mt-3 text-sm font-medium text-gray-700" data-key="cardSupport">Support Center</p>
+                </div>
+
+                <div class="dashboard-tile cursor-pointer p-3 md:p-4 flex flex-col items-center text-center bg-white rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-1" data-link="/community">
+                    <div class="tile-icon">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <p class="mt-3 text-sm font-medium text-gray-700" data-key="cardCommunity">Community</p>
+                </div>
+                
+            </div>
+            
+            <div class="mt-10 p-6 bg-white rounded-xl shadow-lg border border-gray-100">
+                <h3 class="text-lg font-semibold text-primary-blue mb-4" data-key="quickStatsTitle">Quick Stats</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div>
+                        <p class="text-3xl font-bold text-worklink-yellow">4.9</p>
+                        <p class="text-sm text-gray-500" data-key="statAvgRating">Average Rating</p>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-bold text-primary-blue">12</p>
+                        <p class="text-sm text-gray-500" data-key="statCompletedJobs">Completed Jobs</p>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-bold text-worklink-yellow">₹1,500</p>
+                        <p class="text-sm text-gray-500" data-key="statPendingPayout">Pending Payout</p>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-bold text-primary-blue">1</p>
+                        <p class="text-sm text-gray-500" data-key="statActiveTask">Active Task</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkLink - Consumer Sign In</title>
+    <!-- Font Awesome for the back icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Link to the separate CSS file for styling -->
+    <link rel="stylesheet" href="33ConsumerSign.css">
+</head>
+<body>
+    <div class="signin-container">
+        <!-- Back Button -->
+        <a href="22Gateway.html" class="nav-back">
+            <i class="fas fa-arrow-left"></i>
+            <span>Back to Gateway</span>
+        </a>
+
+        <h1 class="main-title">
+            Consumer
+            <div class="signin"> Sign In </div>
+        </h1>
+        <p class="subtitle">
+            Welcome back! Access your consumer account.
+        </p>
+
+        <form action="#" method="POST" class="signin-form">
+            
+            <div class="input-group">
+                <label for="username-phone">Username or Phone</label>
+                <input type="text" id="username-phone" name="username-phone" placeholder="Enter username or phone number" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+            
+            <div class="forgot-password">
+                <a href="#">Forgot Password?</a>
+            </div>
+            
+            <!-- Log In Button -->
+            <button type="submit" class="cta-button">
+                Log In
+            </button>
+            
+            <p class="register-link">
+                Don't have an account? <a href="33ConsumerSign.html">Register here</a>
+            </p>
+        </form>
+    </div>
+
+    <!-- The actual log-in logic will be handled here (e.g., Firebase) -->
+    <script>
+        document.querySelector('.cta-button').addEventListener('click', (e) => {
+            e.preventDefault();
+            // Placeholder for actual authentication logic
+            
+            // For now, redirect to the consumer home page on successful log in attempt
+            window.location.href = "55Consumer.html";
+        });
+    </script>
+</body>
+</html>

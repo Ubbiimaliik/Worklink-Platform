@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkLink - Gateway</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="22Gateway.css">
+</head>
+<body>
+    <div id="gateway-page">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-hands-helping"></i>
+                <span data-key="app-name">WorkLink</span>
+            </div>
+            <div class="language-selector">
+                <label for="language-select" data-key="language">Language:</label>
+                <select id="language-select" title="Select language">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="gateway-content">
+            <h1 class="gateway-title" data-key="gateway-title">Welcome to WorkLink</h1>
+            <p class="gateway-subtitle" data-key="gateway-subtitle">India's socially grounded labour marketplace platform connecting skilled workers with consumers for fair, transparent, and reliable services.</p>
+            
+            <div class="gateway-options">
+                <div class="gateway-card" id="join-worker">
+                    <div class="gateway-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3 class="gateway-card-title" data-key="join-worker-title">Join as Worker</h3>
+                    <p class="gateway-card-desc" data-key="join-worker-desc">Get verified, find fair-paying jobs, and access social security benefits with our transparent platform.</p>
+                </div>
+                
+                <div class="gateway-card" id="join-consumer">
+                    <div class="gateway-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h3 class="gateway-card-title" data-key="join-consumer-title">Join as Consumer</h3>
+                    <p class="gateway-card-desc" data-key="join-consumer-desc">Find verified, skilled workers for your needs with guaranteed quality and transparent pricing.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- TRANSLATION DICTIONARY (Used for this page) ---
+        const translations = {
+            en: {
+                "app-name": "WorkLink",
+                "language": "Language:",
+                "gateway-title": "Welcome to WorkLink",
+                "gateway-subtitle": "India's socially grounded labour marketplace platform connecting skilled workers with consumers for fair, transparent, and reliable services.",
+                "join-worker-title": "Join as Worker",
+                "join-worker-desc": "Get verified, find fair-paying jobs, and access social security benefits with our transparent platform.",
+                "join-consumer-title": "Join as Consumer",
+                "join-consumer-desc": "Find verified, skilled workers for your needs with guaranteed quality and transparent pricing.",
+            },
+            hi: {
+                "app-name": "वर्कलिंक",
+                "language": "भाषा:",
+                "gateway-title": "वर्कलिंक में आपका स्वागत है",
+                "gateway-subtitle": "भारत का सामाजिक रूप से आधारित श्रम बाजार प्लेटफॉर्म जो कुशल श्रमिकों को उपभोक्ताओं से निष्पक्ष, पारदर्शी और विश्वसनीय सेवाओं के लिए जोड़ता है।",
+                "join-worker-title": "श्रमिक के रूप में जुड़ें",
+                "join-worker-desc": "सत्यापित हो जाएं, निष्पक्ष वेतन वाली नौकरियां ढूंढें, और हमारे पारदर्शी प्लेटफॉर्म के माध्यम से सामाजिक सुरक्षा लाभ प्राप्त करें।",
+                "join-consumer-title": "उपभोक्ता के रूप में जुड़ें",
+                "join-consumer-desc": "अपनी आवश्यकताओं के लिए सत्यापित, कुशल श्रमिकों को गुणवत्ता और पारदर्शी मूल्य निर्धारण की गारंटी के साथ ढूंढें।",
+            },
+            pa: {
+                "app-name": "ਵਰਕਲਿੰਕ",
+                "language": "ਭਾਸ਼ਾ:",
+                "gateway-title": "ਵਰਕਲਿੰਕ ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ",
+                "gateway-subtitle": "ਭਾਰਤ ਦਾ ਸਮਾਜਿਕ ਰੂਪ ਤੋਂ ਆਧਾਰਿਤ ਮਜ਼ਦੂਰ ਬਾਜ਼ਾਰ ਪਲੇਟਫਾਰਮ ਜੋ ਹੁਨਰਮੰਦ ਮਜ਼ਦੂਰਾਂ ਨੂੰ ਉਪਭੋਗਤਾਵਾਂ ਨਾਲ ਨਿਰਪੱਖ, ਪਾਰਦਰਸ਼ੀ ਅਤੇ ਭਰੋਸੇਯੋਗ ਸੇਵਾਵਾਂ ਲਈ ਜੋੜਦਾ ਹੈ।",
+                "join-worker-title": "ਮਜ਼ਦੂਰ ਵਜੋਂ ਸ਼ਾਮਲ ਹੋਵੋ",
+                "join-worker-desc": "ਸੁਧਾਰਿਆ ਜਾਓ, ਨਿਰਪੱਖ ਤਨਖਾਹ ਵਾਲੀਆਂ ਨੌਕਰੀਆਂ ਲੱਭੋ, ਅਤੇ ਸਾਡੇ ਪਾਰਦਰਸ਼ੀ ਪਲੇਟਫਾਰਮ ਰਾਹੀਂ ਸਮਾਜਿਕ ਸੁਰੱਖਿਆ ਲਾਭ ਪ੍ਰਾਪਤ ਕਰੋ।",
+                "join-consumer-title": "ਉਪਭੋਗਤਾ ਵਜੋਂ ਸ਼ਾਮਲ ਹੋਵੋ",
+                "join-consumer-desc": "ਆਪਣੀਆਂ ਲੋੜਾਂ ਲਈ ਸੁਧਾਰੇ, ਹੁਨਰਮੰਦ ਮਜ਼ਦੂਰਾਂ ਨੂੰ ਗੁਣਵੱਤਾ ਅਤੇ ਪਾਰਦਰਸ਼ੀ ਕੀਮਤ ਨਿਰਧਾਰਨ ਦੀ ਗਾਰੰਟੀ ਨਾਲ ਲੱਭੋ।",
+            }
+        };
+
+        // Current language (Load saved language or default to 'en')
+        let currentLang = localStorage.getItem('worklink_language') || 'en';
+
+        // DOM Elements
+        const languageSelect = document.getElementById('language-select');
+        const joinWorkerBtn = document.getElementById('join-worker');
+        const joinConsumerBtn = document.getElementById('join-consumer');
+        
+        // Language change handler
+        function changeLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('worklink_language', lang); // Save preference
+            
+            const elements = document.querySelectorAll('[data-key]');
+            elements.forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            languageSelect.value = lang;
+        }
+        
+        // Event listener for language selection
+        languageSelect.addEventListener('change', (e) => {
+            changeLanguage(e.target.value);
+        });
+        
+        // Navigation clicks
+        joinWorkerBtn.addEventListener('click', () => {
+            // Redirect to the Worker Signup page
+            window.location.href = "44Worker.html"; 
+        });
+        
+        joinConsumerBtn.addEventListener('click', () => {
+            // Redirect to the Consumer Signup page
+            window.location.href = "33ConsumerSign.html"; 
+        });
+
+        // Initialize with saved or default language
+        changeLanguage(currentLang);
+    </script>
+</body>
+</html>

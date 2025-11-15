@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkLink - Loading...</title>
+    
+    <link rel="stylesheet" href="11Loading.css">
+</head>
+<body>
+    <div class="loading-container">
+        <div class="logo-text">
+            Work<span>Link</span>
+        </div>
+        
+        <div class="bouncing-loader">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+    </div>
+    
+    <script>
+        // Get the main content container
+        // This query now successfully finds the element because the DOM is fully parsed.
+        const loadingContainer = document.querySelector('.loading-container');
+        
+        // Safety check (shouldn't be needed after fix, but good practice)
+        if (loadingContainer) {
+            // 1. Start the fade-out 3.5 seconds into the load (4s total duration)
+            const FADE_OUT_START_DELAY = 3500; // Start fade at 3.5s
+            const FADE_OUT_DURATION = 500;    // CSS transition is 0.5s
+            
+            setTimeout(function() {
+                // Add the class to start the fade-out animation
+                loadingContainer.classList.add('fade-out-exit');
+                
+                // 2. Wait for the fade animation (0.5s) to complete before redirecting
+                setTimeout(function() {
+                    window.location.href = "22Gateway.html";
+                }, FADE_OUT_DURATION);
+                
+            }, FADE_OUT_START_DELAY);
+        } else {
+            // If it still fails, redirect immediately as a fallback
+            console.error("Loading container not found. Redirecting immediately.");
+            setTimeout(function() {
+                window.location.href = "22Gateway.html";
+            }, 100);
+        }
+    </script>
+    </body>
+</html>

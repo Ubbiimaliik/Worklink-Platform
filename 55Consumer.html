@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="pageTitle">Worklink | Consumer Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MOCK FIREBASE CONFIGURATION -->
+    <script>
+        const __firebase_config = JSON.stringify({
+            apiKey: "AIzaSy_MOCK_API_KEY",
+            projectId: "worklink-demo-id",
+        });
+        const __app_id = 'worklink-hackathon-2025'; 
+        const __initial_auth_token = null;
+    </script>
+
+    <!-- Firebase Imports via ES Modules -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, setLogLevel, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        window.firebase = {
+            initializeApp, getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged,
+            getFirestore, collection, addDoc, setLogLevel, doc, setDoc, onSnapshot
+        };
+    </script>
+
+    <style>
+        /* --- THEME OVERRIDES: BLUE/GOLD --- */
+        :root {
+            --primary-color: #2c5aa0; /* Deep Blue (Main) */
+            --secondary-color: #f8b500; /* Gold/Orange Accent */
+            --secondary-hover: #e0a500; /* Darker Gold */
+            --success-color: #28a745;
+            --pending-color: #f8b500;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; }
+        .logo-color { color: var(--secondary-color); }
+        .primary-bg { background-color: var(--primary-color); } /* Using Deep Blue for main buttons */
+        .accent-text { color: var(--secondary-color); }
+        
+        /* Overriding Tailwind utilities for theme consistency */
+        .hover\:bg-blue-800:hover { background-color: #1a3a6e !important; }
+        .border-blue-500 { border-color: var(--primary-color) !important; }
+        .text-blue-600 { color: var(--primary-color) !important; }
+        .focus\:ring-yellow-500:focus { --tw-ring-color: var(--secondary-color) !important; }
+        .focus\:border-yellow-500:focus { border-color: var(--secondary-color) !important; }
+
+        /* Custom Styles */
+        .card { @apply bg-white p-6 rounded-xl shadow-lg border-t-4 border-blue-500; }
+        .modal-step-title {
+            color: var(--primary-color);
+            @apply text-lg font-bold mb-4 flex items-center;
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid white;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Custom Message Box (Order Acknowledged) -->
+    <div id="message-box" class="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-50 hidden items-center justify-center transition-opacity duration-300">
+        <div class="bg-white p-8 rounded-xl shadow-2xl max-w-sm text-center transform scale-100">
+            <p id="message-text" class="text-gray-800 text-lg font-medium mb-4"></p>
+            <button onclick="hideMessage()" class="bg-gray-800 text-white px-5 py-2 rounded-lg font-semibold hover:bg-gray-700 transition duration-300">
+                Acknowledge
+            </button>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal (Step 4: Confirm Order) -->
+    <div id="confirm-modal" class="fixed top-0 left-0 w-full h-full bg-black bg-opacity-70 z-50 hidden items-center justify-center">
+        <div class="bg-white p-8 rounded-xl shadow-2xl max-w-xs text-center transform transition-all duration-300">
+            <i class="fas fa-question-circle text-4xl accent-text mb-4"></i>
+            <h4 class="text-xl font-bold mb-3" data-key="confirmOrderTitle">Confirm Order?</h4>
+            <p class="text-sm text-gray-700 mb-6" data-key="confirmOrderText">Are you sure you want to submit this project request?</p>
+            
+            <div class="flex space-x-4">
+                <button onclick="closeConfirmModal()" class="w-1/2 bg-gray-300 text-gray-800 px-4 py-2 rounded-lg font-semibold hover:bg-gray-400" data-key="btnCancel">
+                    No, Cancel
+                </button>
+                <button onclick="confirmSubmission()" class="w-1/2 primary-bg text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-800" data-key="btnConfirm">
+                    Yes, Submit
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Project Request Modal (3-Step Modal) -->
+    <div id="project-modal" class="fixed top-0 left-0 w-full h-full bg-black bg-opacity-70 z-50 hidden items-center justify-center">
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-w-lg w-11/12 transform transition-all duration-300 relative">
+            <h3 class="text-3xl font-extrabold text-gray-900 mb-6 border-b pb-3" data-key="modalTitle">Place a Project Request</h3>
+            
+            <div id="modal-steps">
+                <!-- Step 1: Project Scope and Workers Needed -->
+                <div id="step-1">
+                    <p class="modal-step-title" data-key="step1Header">
+                        <span class="w-6 h-6 primary-bg rounded-full text-white flex items-center justify-center mr-2">1</span>
+                        Project Scope & Workers
+                    </p>
+                    <label class="block mb-4">
+                        <span class="text-gray-700 font-medium" data-key="labelCategory">Service Category</span>
+                        <select id="project-category" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-yellow-500 focus:border-yellow-500">
+                            <option value="">-- Select Category --</option>
+                            <option value="carpentry" data-key="optCarpentry">Carpentry</option>
+                            <option value="electrical" data-key="optElectrical">Electrical</option>
+                            <option value="plumbing" data-key="optPlumbing">Plumbing</option>
+                        </select>
+                    </label>
+                   <label class="block mb-4">
+                        <span class="text-gray-700 font-medium" data-key="labelTitle">Project Title</span>
+                        <input type="text" id="project-title" placeholder="Short description of the job" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-yellow-500 focus:border-yellow-500" required>
+                    </label>
+                    <label class="block mb-4">
+                        <span class="text-gray-700 font-medium" data-key="labelWorkers">Workers Needed</span>
+                        <input type="number" id="workers-needed" value="1" min="1" max="10" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-yellow-500 focus:border-yellow-500" required>
+                        <p class="text-xs text-gray-500 mt-1" data-key="infoWorkers">Specify how many workers are required for this job.</p>
+                    </label>
+                    <button onclick="window.nextStepModal(2)" class="w-full primary-bg text-white px-4 py-3 rounded-lg font-semibold hover:bg-blue-800 transition duration-300 mt-4" data-key="btnNextLoc">
+                        Next: Location & Timing
+                    </button>
+                </div>
+
+                <!-- Step 2: Location and Timing -->
+                <div id="step-2" class="hidden">
+                    <p class="modal-step-title" data-key="step2Header">
+                        <span class="w-6 h-6 primary-bg rounded-full text-white flex items-center justify-center mr-2">2</span>
+                        Location and Scheduling
+                    </p>
+                    <label class="block mb-4">
+                        <span class="text-gray-700 font-medium" data-key="labelPincode">Pincode (6 Digits)</span>
+                        <input type="number" id="project-pincode" placeholder="e.g., 400001" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-yellow-500 focus:border-yellow-500" required maxlength="6">
+                    </label>
+                    <label class="block mb-4">
+                        <span class="text-gray-700 font-medium" data-key="labelAddress">Full Address</span>
+                        <input type="text" id="project-address" placeholder="House number, street, city (e.g., Mumbai)" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-yellow-500 focus:border-yellow-500" required>
+                    </label>
+                    <div class="flex space-x-4">
+                        <button onclick="window.nextStepModal(1)" class="w-1/2 bg-gray-300 text-gray-800 px-4 py-3 rounded-lg font-semibold hover:bg-gray-400 transition duration-300 mt-4" data-key="btnBack">
+                            Back
+                        </button>
+                        <button onclick="window.nextStepModal(3)" class="w-1/2 primary-bg text-white px-4 py-3 rounded-lg font-semibold hover:bg-blue-800 transition duration-300 mt-4" data-key="btnNextDesc">
+                            Next: Job Description
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Detailed Job Description -->
+                <div id="step-3" class="hidden">
+                    <p class="modal-step-title" data-key="step3Header">
+                        <span class="w-6 h-6 primary-bg rounded-full text-white flex items-center justify-center mr-2">3</span>
+                        Detailed Job Description
+                    </p>
+                    <label class="block mb-4">
+                        <span class="text-gray-700 font-medium" data-key="labelDetails">Detailed Job Description & Materials</span>
+                        <textarea id="project-details" rows="5" placeholder="Include specifics about the materials, required tools, safety constraints, or any extra information." class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-yellow-500 focus:border-yellow-500" required></textarea>
+                    </label>
+                    
+                    <div class="flex space-x-4">
+                        <button onclick="window.nextStepModal(2)" class="w-1/2 bg-gray-300 text-gray-800 px-4 py-3 rounded-lg font-semibold hover:bg-gray-400 transition duration-300 mt-4" data-key="btnBack">
+                            Back
+                        </button>
+                        <button onclick="submitProjectRequest()" class="w-1/2 primary-bg text-white px-4 py-3 rounded-lg font-semibold hover:bg-blue-800 transition duration-300 mt-4 flex items-center justify-center">
+                            <span id="submit-text" data-key="btnSubmit">Submit Request</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="closeProjectModal()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-2xl font-semibold" title="Close modal" aria-label="Close modal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Header / Navigation -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-blue-600"><span class="logo-color">Work</span>Link</h1>
+            <div class="flex items-center space-x-4">
+                <select id="language-select" onchange="window.updateLanguage(this.value)" class="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer" title="Select language">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="pa">ਪੰਜਾਬੀ</option>
+                </select>
+                <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold cursor-pointer" onclick="logOut()">CS</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <h2 class="text-3xl font-extrabold text-gray-900 mb-6" data-key="welcomeTitle">Welcome Back, Consumer!</h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- COLUMN 1: Profile & Status -->
+            <div class="lg:col-span-1">
+                <div class="card border-blue-500">
+                    <h3 class="text-xl font-bold text-blue-600 mb-4 border-b pb-2" data-key="profileTitle">Your Profile</h3>
+                    
+                    <!-- Editable Profile Details -->
+                    <div class="space-y-3 text-gray-700 text-sm">
+                        <p><strong><i class="fas fa-user mr-2 accent-text"></i> <span data-key="labelName">Name:</span></strong> <span id="p-name">Consumer Singh</span></p>
+                        <p><strong><i class="fas fa-phone mr-2 accent-text"></i> <span data-key="labelPhone">Phone:</span></strong> <span id="p-phone">98765-43210</span></p>
+                        <p><strong><i class="fas fa-envelope mr-2 accent-text"></i> <span data-key="labelEmail">Email:</span></strong> <span id="p-email">c.singh@mail.com</span></p>
+                        <p><strong><i class="fas fa-briefcase mr-2 accent-text"></i> <span data-key="labelProfession">Role:</span></strong> <span id="p-profession">Home Owner / Business</span></p>
+                    </div>
+                    <button class="mt-4 text-xs font-semibold text-blue-600 hover:text-blue-800" data-key="editProfile">Edit Profile</button>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: Action Cards -->
+            <div class="lg:col-span-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+                    
+                    <!-- Card 1: Place Order -->
+                    <div class="card text-center cursor-pointer hover:shadow-xl transition duration-300" onclick="openProjectModal()">
+                        <i class="fas fa-tools text-4xl accent-text mb-3"></i>
+                        <h4 class="text-lg font-semibold text-gray-900" data-key="actionOrder">Place a New Order</h4>
+                        <p class="text-sm text-gray-500" data-key="actionOrderSub">Quickly post your service request.</p>
+                    </div>
+                    
+                    <!-- Card 2: Recent Orders -->
+                    <div class="card text-center cursor-pointer hover:shadow-xl transition duration-300" onclick="scrollToSection('recent-orders-section')">
+                        <i class="fas fa-history text-4xl accent-text mb-3"></i>
+                        <h4 class="text-lg font-semibold text-gray-900" data-key="actionRecent">Recent Orders</h4>
+                        <p class="text-sm text-gray-500" data-key="actionRecentSub">Track pending & ongoing work.</p>
+                    </div>
+                    
+                    <!-- Card 3: Ratings/Feedback -->
+                    <div class="card text-center cursor-pointer hover:shadow-xl transition duration-300" onclick="showMessage('This section allows you to rate workers and completed jobs.')">
+                        <i class="fas fa-star text-4xl accent-text mb-3"></i>
+                        <h4 class="text-lg font-semibold text-gray-900" data-key="actionRate">Rate Workers / Orders</h4>
+                        <p class="text-sm text-gray-500" data-key="actionRateSub">Provide feedback on completed jobs.</p>
+                    </div>
+                </div>
+                
+                <!-- Recent Orders Section -->
+                <section id="recent-orders-section" class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-bold text-blue-600 mb-4 border-b pb-2" data-key="recentTitle">Recent Orders</h3>
+                    <ul id="orders-list" class="space-y-4">
+                        <!-- Items populated by JS -->
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- TRANSLATION DATA ---
+        const translations = {
+            en: {
+                pageTitle: "Consumer Dashboard", welcomeTitle: "Welcome Back, Consumer!", 
+                profileTitle: "Your Profile", labelName: "Name:", labelPhone: "Phone:", labelEmail: "Email:", labelProfession: "Role:", editProfile: "Edit Profile",
+                actionOrder: "Place a New Order", actionOrderSub: "Quickly post your service request.",
+                actionRecent: "Recent Orders", actionRecentSub: "Track pending & ongoing work.",
+                actionRate: "Rate Workers / Orders", actionRateSub: "Provide feedback on completed jobs.",
+                recentTitle: "Recent Orders",
+                modalTitle: "Place a Project Request", step1Header: "Project Scope & Workers", step2Header: "Location and Scheduling", step3Header: "Detailed Job Description",
+                labelCategory: "Service Category", labelTitle: "Project Title", labelWorkers: "Workers Needed", infoWorkers: "Specify how many workers are required for this job.", labelPincode: "Pincode (6 Digits)", labelAddress: "Full Address",
+                labelDetails: "Detailed Job Description & Materials",
+                optCarpentry: "Carpentry", optElectrical: "Electrical", optPlumbing: "Plumbing",
+                btnNextLoc: "Next: Location & Timing", btnNextDesc: "Next: Job Description", btnBack: "Back", btnSubmit: "Submit Request",
+                statusPending: "PENDING ASSIGNMENT", statusOngoing: "ONGOING WORK", statusCompleted: "COMPLETED (Awaiting Rating)", statusCancelled: "CANCELLED",
+                orderTitle1: "Bathroom Leak Repair", orderTitle2: "Kitchen Cabinet Installation", orderTitle3: "Electrical Wiring Check",
+                ackMessage: "Order Acknowledged! We are now matching workers.", // ACKNOWLEDGMENT MESSAGE
+                confirmOrderTitle: "Confirm Order?", confirmOrderText: "Are you sure you want to submit this project request?", // CONFIRMATION TEXT
+                btnCancel: "No, Cancel", btnConfirm: "Yes, Submit" // CONFIRMATION BUTTONS
+            },
+            hi: {
+                pageTitle: "उपभोक्ता डैशबोर्ड", welcomeTitle: "वापस स्वागत है, उपभोक्ता!", 
+                profileTitle: "आपकी प्रोफ़ाइल", labelName: "नाम:", labelPhone: "फ़ोन:", labelEmail: "ईमेल:", labelProfession: "भूमिका:", editProfile: "प्रोफ़ाइल संपादित करें",
+                actionOrder: "नया ऑर्डर दें", actionOrderSub: "अपनी सेवा का अनुरोध तुरंत पोस्ट करें।",
+                actionRecent: "हाल के ऑर्डर", actionRecentSub: "लंबित और चल रहे काम को ट्रैक करें।",
+                actionRate: "श्रमिकों/ऑर्डर को रेट करें", actionRateSub: "पूरे हुए कामों पर फ़ीडबैक दें।",
+                recentTitle: "हाल के ऑर्डर",
+                modalTitle: "एक प्रोजेक्ट अनुरोध दर्ज करें", step1Header: "प्रोजेक्ट का दायरा और श्रमिक", step2Header: "स्थान और समय-निर्धारण", step3Header: "विस्तृत कार्य विवरण",
+                labelCategory: "सेवा श्रेणी", labelTitle: "प्रोजेक्ट शीर्षक", labelWorkers: "श्रमिकों की आवश्यकता", infoWorkers: "बताएं कि इस कार्य के लिए कितने श्रमिकों की आवश्यकता है।", labelPincode: "पिनकोड (6 अंक)", labelAddress: "पूरा पता",
+                labelDetails: "विस्तृत कार्य विवरण और सामग्री",
+                optCarpentry: "बढ़ईगीरी", optElectrical: "बिजली का काम", optPlumbing: "प्लंबिंग",
+                btnNextLoc: "अगला: स्थान और समय", btnNextDesc: "अगला: कार्य विवरण", btnBack: "पीछे", btnSubmit: "अनुरोध जमा करें",
+                statusPending: "असाइनमेंट लंबित", statusOngoing: "कार्य प्रगति पर है", statusCompleted: "पूरा हुआ (रेटिंग का इंतज़ार)", statusCancelled: "रद्द",
+                orderTitle1: "बाथरूम लीक मरम्मत", orderTitle2: "रसोई कैबिनेट स्थापना", orderTitle3: "बिजली के तारों की जाँच",
+                ackMessage: "ऑर्डर स्वीकार किया गया! हम अब श्रमिकों का मिलान कर रहे हैं।", // ACKNOWLEDGMENT MESSAGE
+                confirmOrderTitle: "ऑर्डर की पुष्टि करें?", confirmOrderText: "क्या आप इस प्रोजेक्ट अनुरोध को जमा करना चाहते हैं?", // CONFIRMATION TEXT
+                btnCancel: "नहीं, रद्द करें", btnConfirm: "हाँ, जमा करें" // CONFIRMATION BUTTONS
+            },
+            pa: {
+                pageTitle: "ਖਪਤਕਾਰ ਡੈਸ਼ਬੋਰਡ", welcomeTitle: "ਜੀ ਆਇਆਂ ਨੂੰ, ਖਪਤਕਾਰ!", 
+                profileTitle: "ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ", labelName: "ਨਾਮ:", labelPhone: "ਫੋਨ:", labelEmail: "ਈਮੇਲ:", labelProfession: "ਭੂਮਿਕਾ:", editProfile: "ਪ੍ਰੋਫਾਈਲ ਸੰਪਾਦਿਤ ਕਰੋ",
+                actionOrder: "ਨਵਾਂ ਆਰਡਰ ਦਿਓ", actionOrderSub: "ਆਪਣੀ ਸੇਵਾ ਦੀ ਬੇਨਤੀ ਤੁਰੰਤ ਪੋਸਟ ਕਰੋ।",
+                actionRecent: "ਹਾਲੀਆ ਆਰਡਰ", actionRecentSub: "ਪੈਂਡਿੰਗ ਅਤੇ ਚੱਲ ਰਹੇ ਕੰਮ ਨੂੰ ਟਰੈਕ ਕਰੋ।",
+                actionRate: "ਮਜ਼ਦੂਰਾਂ/ਆਰਡਰਾਂ ਨੂੰ ਰੇਟ ਕਰੋ", actionRateSub: "ਪੂਰੇ ਹੋਏ ਕੰਮਾਂ 'ਤੇ ਫੀਡਬੈਕ ਦਿਓ।",
+                recentTitle: "ਹਾਲੀਆ ਆਰਡਰ",
+                modalTitle: "ਇੱਕ ਪ੍ਰੋਜੈਕਟ ਬੇਨਤੀ ਦਰਜ ਕਰੋ", step1Header: "ਪ੍ਰੋਜੈਕਟ ਦਾ ਘੇਰਾ ਅਤੇ ਮਜ਼ਦੂਰ", step2Header: "ਸਥਾਨ ਅਤੇ ਸਮਾਂ-ਸਾਰਣੀ", step3Header: "ਵਿਸਤ੍ਰਿਤ ਕੰਮ ਦਾ ਵੇਰਵਾ",
+                labelCategory: "ਸੇਵਾ ਸ਼੍ਰੇਣੀ", labelTitle: "ਪ੍ਰੋਜੈਕਟ ਸਿਰਲੇਖ", labelWorkers: "ਮਜ਼ਦੂਰਾਂ ਦੀ ਲੋੜ", infoWorkers: "ਦੱਸੋ ਕਿ ਇਸ ਕੰਮ ਲਈ ਕਿੰਨੇ ਮਜ਼ਦੂਰਾਂ ਦੀ ਲੋੜ ਹੈ।", labelPincode: "ਪਿਨਕੋਡ (6 ਅੰਕ)", labelAddress: "ਪੂਰਾ ਪਤਾ",
+                labelDetails: "ਵਿਸਤ੍ਰਿਤ ਕੰਮ ਦਾ ਵੇਰਵਾ ਅਤੇ ਸਮੱਗਰੀ",
+                optCarpentry: "ਤਰਖਾਣ", optElectrical: "ਬਿਜਲੀ ਦਾ ਕੰਮ", optPlumbing: "ਪਲੰਬਿੰਗ",
+                btnNextLoc: "ਅੱਗੇ: ਸਥਾਨ ਅਤੇ ਸਮਾਂ", btnNextDesc: "ਅੱਗੇ: ਕੰਮ ਦਾ ਵੇਰਵਾ", btnBack: "ਪਿੱਛੇ", btnSubmit: "ਬੇਨਤੀ ਜਮ੍ਹਾਂ ਕਰੋ",
+                statusPending: "ਨਿਯੁਕਤੀ ਦੀ ਉਡੀਕ", statusOngoing: "ਕੰਮ ਚੱਲ ਰਿਹਾ ਹੈ", statusCompleted: "ਪੂਰਾ ਹੋਇਆ (ਰੇਟਿੰਗ ਦੀ ਉਡੀਕ)", statusCancelled: "ਰੱਦ",
+                orderTitle1: "ਬਾਥਰੂਮ ਲੀਕ ਦੀ ਮੁਰੰਮਤ", orderTitle2: "ਰਸੋਈ ਕੈਬਨਿਟ ਸਥਾਪਨਾ", orderTitle3: "ਬਿਜਲੀ ਦੀਆਂ ਤਾਰਾਂ ਦੀ ਜਾਂਚ",
+                ackMessage: "ਆਰਡਰ ਸਵੀਕਾਰ ਕੀਤਾ ਗਿਆ! ਅਸੀਂ ਹੁਣ ਮਜ਼ਦੂਰਾਂ ਦਾ ਮਿਲਾਨ ਕਰ ਰਹੇ ਹਾਂ।", // ACKNOWLEDGMENT MESSAGE
+                confirmOrderTitle: "ਆਰਡਰ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ?", confirmOrderText: "ਕੀ ਤੁਸੀਂ ਇਸ ਪ੍ਰੋਜੈਕਟ ਬੇਨਤੀ ਨੂੰ ਜਮ੍ਹਾਂ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?", // CONFIRMATION TEXT
+                btnCancel: "ਨਹੀਂ, ਰੱਦ ਕਰੋ", btnConfirm: "ਹਾਂ, ਜਮ੍ਹਾਂ ਕਰੋ" // CONFIRMATION BUTTONS
+            }
+        };
+
+        // --- GLOBAL STATE & MOCK DATA ---
+        let currentLang = localStorage.getItem('worklink_language') || 'en';
+        const totalSteps = 3; 
+        let currentStepModal = 1;
+        let db; let auth; let userId = 'anonymous'; 
+
+        const mockOrderData = [
+            { id: '1', titleKey: 'orderTitle1', category: 'Plumbing', status: 'Pending', date: '2025-11-15' },
+            { id: '2', titleKey: 'orderTitle2', category: 'Carpentry', status: 'Ongoing', date: '2025-11-10' },
+            { id: '3', titleKey: 'orderTitle3', category: 'Electrical', status: 'Completed', date: '2025-11-05' },
+        ];
+
+        // --- CORE FUNCTIONS ---
+
+        function updateLanguage(newLang) {
+            currentLang = newLang;
+            localStorage.setItem('worklink_language', newLang);
+            updateUITranslations(newLang);
+            renderOrders(); 
+        }
+
+        function updateUITranslations(lang) {
+            const langTexts = translations[lang] || translations['en'];
+            
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (langTexts[key]) {
+                    if (el.tagName === 'OPTION') { el.textContent = langTexts[key]; }
+                    else { el.textContent = langTexts[key]; }
+                }
+            });
+        }
+
+        function showMessage(text) {
+            document.getElementById('message-text').textContent = text;
+            document.getElementById('message-box').classList.remove('hidden');
+            document.getElementById('message-box').classList.add('flex');
+        }
+        window.hideMessage = function() {
+            document.getElementById('message-box').classList.add('hidden');
+            document.getElementById('message-box').classList.remove('flex');
+        }
+
+        window.openProjectModal = function() {
+            document.getElementById('project-modal').classList.remove('hidden');
+            document.getElementById('project-modal').classList.add('flex');
+            window.nextStepModal(1);
+        }
+        window.closeProjectModal = function() {
+            document.getElementById('project-modal').classList.add('hidden');
+            document.getElementById('project-modal').classList.remove('flex');
+        }
+        
+        // NEW CONFIRMATION MODAL FUNCTIONS
+        function openConfirmModal() {
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            document.getElementById('confirm-modal').classList.add('flex');
+        }
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.remove('flex');
+        }
+
+
+        window.nextStepModal = function(step) {
+            if (step < 1 || step > totalSteps) return;
+
+            // Validation before moving forward
+            if (step > currentStepModal) {
+                if (currentStepModal === 1) {
+                    const category = document.getElementById('project-category').value;
+                    const title = document.getElementById('project-title').value.trim();
+                    const workersNeeded = parseInt(document.getElementById('workers-needed').value);
+                    if (!category || !title || workersNeeded < 1) { showMessage("Step 1 requires category, title, and workers needed (min 1)."); return; }
+                } else if (currentStepModal === 2) {
+                    const pincode = document.getElementById('project-pincode').value.trim();
+                    const address = document.getElementById('project-address').value.trim();
+                    if (pincode.length !== 6 || !address) { showMessage("Step 2 requires a valid 6-digit Pincode and Full Address."); return; }
+                }
+            }
+            
+            // Transition steps
+            document.querySelectorAll('#modal-steps > div').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`step-${step}`).classList.remove('hidden');
+            currentStepModal = step;
+        }
+
+        window.submitProjectRequest = function() {
+            const details = document.getElementById('project-details').value.trim();
+            if (!details) { showMessage("Step 3 requires a detailed Job Description."); return; }
+
+            // 1. Close the main project modal
+            closeProjectModal(); 
+
+            // 2. ADD SAFETY DELAY: Wait 50ms before opening confirmation modal
+            setTimeout(() => {
+                openConfirmModal(); // Open confirmation dialog
+            }, 50); // Minimal delay
+        }
+
+        window.confirmSubmission = async function() {
+            closeConfirmModal(); // Close the confirmation modal
+
+            const projectData = {
+                title: document.getElementById('project-title').value.trim(),
+                category: document.getElementById('project-category').value,
+                pincode: document.getElementById('project-pincode').value.trim(),
+                address: document.getElementById('project-address').value.trim(),
+                details: document.getElementById('project-details').value.trim(),
+                workersNeeded: parseInt(document.getElementById('workers-needed').value),
+                status: 'Pending',
+                consumerId: userId,
+                timestamp: new Date().toISOString()
+            };
+
+            const submitBtn = document.getElementById('submit-text').parentNode;
+            submitBtn.disabled = true;
+            document.getElementById('submit-text').textContent = 'Submitting...';
+            
+            try {
+                if (!db) throw new Error("Database service is unavailable (Mocked).");
+
+                // Save to Firestore (Simulated)
+                const docRef = { id: Math.random().toString(36).substring(2, 10) };
+                
+                // Add to mock data list for immediate view
+                const newOrder = { id: docRef.id.substring(0, 5), titleKey: projectData.title, category: projectData.category, status: 'Pending', date: new Date().toISOString().substring(0, 10) };
+                mockOrderData.unshift(newOrder);
+                
+                showMessage(translations[currentLang].ackMessage); // SHOW ACKNOWLEDGEMENT
+                renderOrders();
+
+            } catch (error) {
+                console.error("Error submitting project request:", error);
+                showMessage(`❌ Error saving request. (${error.message})`);
+            } finally {
+                submitBtn.disabled = false;
+                document.getElementById('submit-text').textContent = translations[currentLang].btnSubmit;
+            }
+        }
+
+        function renderOrders() {
+            const list = document.getElementById('orders-list');
+            list.innerHTML = '';
+            const langTexts = translations[currentLang];
+
+            if (mockOrderData.length === 0) {
+                list.innerHTML = `<li class="text-center py-4 text-gray-500">No recent orders found.</li>`;
+                return;
+            }
+
+            mockOrderData.forEach(order => {
+                let statusClass;
+                let statusTextKey;
+
+                if (order.status === 'Pending') {
+                    statusClass = 'bg-yellow-100 text-yellow-800';
+                    statusTextKey = 'statusPending';
+                } else if (order.status === 'Ongoing') {
+                    statusClass = 'bg-blue-100 text-blue-800';
+                    statusTextKey = 'statusOngoing';
+                } else if (order.status === 'Completed') {
+                    statusClass = 'bg-green-100 text-green-800';
+                    statusTextKey = 'statusCompleted';
+                } else {
+                    statusClass = 'bg-red-100 text-red-800';
+                    statusTextKey = 'statusCancelled';
+                }
+
+                const title = langTexts[order.titleKey] || order.titleKey; 
+                const statusLabel = langTexts[statusTextKey] || order.status;
+
+                const listItem = document.createElement('li');
+                listItem.className = 'p-4 rounded-lg border border-gray-200 flex justify-between items-center hover:bg-gray-50 transition duration-150';
+                listItem.innerHTML = `
+                    <div>
+                        <p class="font-semibold text-gray-900">${title}</p>
+                        <p class="text-xs text-gray-500">${order.category} | ${order.date}</p>
+                    </div>
+                    <span class="px-3 py-1 text-xs font-semibold rounded-full ${statusClass}">
+                        ${statusLabel}
+                    </span>
+                `;
+                list.appendChild(listItem);
+            });
+        }
+
+        window.scrollToSection = function(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        window.logOut = function() {
+            showMessage("Logging out and redirecting to Sign In page...");
+            setTimeout(() => {
+                window.location.href = "33Consumer.html";
+            }, 1000);
+        }
+
+        // --- FIREBASE INITIALIZATION ---
+
+        async function initFirebase() {
+            const fb = window.firebase;
+            if (!fb) return;
+
+            try {
+                const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+                if (Object.keys(firebaseConfig).length === 0) return;
+                
+                fb.setLogLevel('error'); 
+                const app = fb.initializeApp(firebaseConfig);
+                db = fb.getFirestore(app);
+                auth = fb.getAuth(app);
+
+                await fb.signInAnonymously(auth);
+
+                fb.onAuthStateChanged(auth, (user) => {
+                    if (user) { userId = user.uid; } 
+                });
+            } catch (error) { 
+                console.error("Firebase Init Error:", error); 
+            }
+        }
+        
+        // --- INITIALIZE ---
+        window.onload = function() {
+            initFirebase();
+            const storedLang = localStorage.getItem('worklink_language');
+            if (storedLang) {
+                 document.getElementById('language-select').value = storedLang;
+            }
+            updateLanguage(currentLang);
+            renderOrders();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+/* -------------------------------------- */
+/* Theme Variables (High-Contrast Black/Green) */
+/* -------------------------------------- */
+:root {
+    --primary-color: black; 
+    --secondary-color: #040d76; /* Green accent */
+    --background-color: #f8f9fa; 
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --border-color: #e2e8f0;
+}
+
+/* -------------------------------------- */
+/* Global Reset and Layout */
+/* -------------------------------------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--background-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Form Wrapper & Container */
+.form-wrapper {
+    width: 100%;
+    max-width: 600px;
+}
+
+.form-container {
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+}
+
+/* -------------------------------------- */
+/* Header & Navigation */
+/* -------------------------------------- */
+.nav-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 25px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: color 0.3s;
+}
+
+.nav-back:hover {
+    color: var(--secondary-color);
+}
+
+.main-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+.main-title .logo-color {
+    color: var(--secondary-color);
+}
+.subtitle {
+    color: #64748b;
+    font-size: 1rem;
+    margin-top: 5px;
+}
+.step-subtitle {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+/* Language Selector */
+.language-selector {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 15px;
+}
+
+.language-selector .form-label {
+    margin-right: 10px;
+    margin-bottom: 0;
+}
+
+.form-control-small {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+
+/* Status Message */
+.info-status {
+    text-align: center;
+    font-size: 0.8rem;
+    margin-top: 15px;
+    color: #ef4444;
+}
+.info-status.success {
+    color: var(--secondary-color);
+}
+
+/* -------------------------------------- */
+/* Progress Bar */
+/* -------------------------------------- */
+.progress-bar-container {
+    background-color: #e2e8f0;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    background-color: var(--secondary-color);
+    height: 100%;
+    width: 0%; 
+    transition: width 0.4s ease-in-out;
+}
+.step-title {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 30px;
+}
+
+/* -------------------------------------- */
+/* Form Controls & General Input */
+/* -------------------------------------- */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+.form-label.required::after {
+    content: ' *';
+    color: #ef4444; 
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-control:focus {
+    border-color: var(--secondary-color);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* -------------------------------------- */
+/* Survey Options (Step 2) */
+/* -------------------------------------- */
+.survey-section {
+    margin-bottom: 30px;
+}
+
+.option-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.option-group input[type="radio"], 
+.option-group input[type="checkbox"] {
+    display: none;
+}
+
+.option-group label {
+    display: block;
+    padding: 10px 15px;
+    border: 2px solid var(--primary-color);
+    border-radius: 25px; /* Pill shape */
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--primary-color);
+}
+
+.option-group input:checked + label {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: white;
+}
+
+/* -------------------------------------- */
+/* Buttons */
+/* -------------------------------------- */
+.form-actions {
+    display: flex;
+    justify-content: flex-end; 
+    padding-top: 15px;
+}
+
+.btn {
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.1s;
+    border: none;
+}
+
+.btn-primary {
+    background-color: var(--secondary-color); /* Green Accent */
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #1a9c4a; /* Darker Green */
+}
+
+.btn-secondary {
+    background-color: #f1f1f1;
+    color: var(--primary-color);
+    border: 1px solid #ddd;
+    margin-right: 10px;
+}
+
+.btn-secondary:hover {
+    background-color: #e0e0e0;
+}
+
+/* Footer Links */
+.form-footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 0.95rem;
+    color: #64748b;
+}
+
+.form-footer a {
+    color: var(--secondary-color); 
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+.form-footer a:hover {
+    color: #16a34a;
+}

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkLink - Worker Registration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="44Worker.css"> 
+</head>
+<body>
+    <div class="form-wrapper">
+        <div class="form-container" id="worker-registration-form">
+            
+            <a href="22Gateway.html" class="nav-back">
+                <i class="fas fa-arrow-left"></i>
+                <span data-key="back">Back to Gateway</span>
+            </a>
+
+            <header class="text-center mb-8 border-b pb-4">
+                <h1 class="main-title"><span class="logo-color">WORKLINK</span> <span data-key="header">Worker Registration</span></h1>
+                <p class="subtitle" data-key="subheader">Join the platform for fair wages and social security.</p>
+                
+                <div class="language-selector">
+                    <label for="language-select" class="form-label">Language:</label>
+                    <select id="language-select" onchange="window.updateLanguage(this.value)" class="form-control-small">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                    </select>
+                </div>
+                
+                <div id="status-message" class="info-status success"></div>
+            </header>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p id="step-title" class="step-title" data-key="step1Title">Step 1: Contact & ID Verification</p>
+            
+            <form id="worker-form" onsubmit="event.preventDefault()">
+
+                <div id="step-1" data-step="1" class="step-content">
+                    <h3 class="step-subtitle" data-key="step1Subtitle">Personal & Contact Details</h3>
+                    <div class="form-group">
+                        <label for="name" class="form-label" data-key="labelName">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Karan Singh" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone" class="form-label" data-key="labelPhone">Mobile Number (10 Digits)</label>
+                        <input type="tel" id="phone" name="phone" placeholder="98765 43210" required pattern="[0-9]{10}" maxlength="10" class="form-control">
+                    </div>
+                     <div class="form-group">
+                        <label for="age" class="form-label" data-key="labelAge">Age (18-70)</label>
+                        <input type="number" id="age" name="age" min="18" max="70" required placeholder="25" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="aadhaar" class="form-label" data-key="labelAadhaar">Aadhaar Number (12 Digits)</label>
+                        <input type="text" id="aadhaar" name="aadhaar" maxlength="12" required placeholder="xxxx xxxx xxxx" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="pan" class="form-label" data-key="labelPan">PAN Number (10 Characters)</label>
+                        <input type="text" id="pan" name="pan" maxlength="10" required placeholder="ABCDE1234F" class="form-control">
+                    </div>
+                </div>
+
+                <div id="step-2" data-step="2" class="step-content hidden">
+                    <h3 class="step-subtitle" data-key="step2Subtitle">Skill, Experience & Availability</h3>
+                    
+                    <div class="survey-section">
+                        <label class="form-label required" data-key="q1">What's your main skill?</label>
+                        <div class="option-group" data-name="main_skill">
+                            <input type="radio" id="skill-plumber" name="main_skill" value="plumber" required>
+                            <label for="skill-plumber" data-key="optPlumber">🚰 Plumber</label>
+                            <input type="radio" id="skill-electrician" name="main_skill" value="electrician">
+                            <label for="skill-electrician" data-key="optElectrician">🔌 Electrician</label>
+                            <input type="radio" id="skill-carpenter" name="main_skill" value="carpenter">
+                            <label for="skill-carpenter" data-key="optCarpenter">𪚈 Carpenter</label>
+                            <input type="radio" id="skill-painter" name="main_skill" value="painter">
+                            <label for="skill-painter" data-key="optPainter">🎨 Painter</label>
+                        </div>
+                    </div>
+
+                    <div class="survey-section">
+                        <label class="form-label required" data-key="q2">How many years experience?</label>
+                        <div class="option-group" data-name="experience_years">
+                            <input type="radio" id="exp-less6" name="experience_years" value="<6m" required>
+                            <label for="exp-less6" data-key="optExp1">Less than 6 months</label>
+                            <input type="radio" id="exp-1-3" name="experience_years" value="1-3y">
+                            <label for="exp-1-3" data-key="optExp2">1-3 years</label>
+                            <input type="radio" id="exp-5+" name="experience_years" value="5+">
+                            <label for="exp-5+" data-key="optExp3">5+ years</label>
+                        </div>
+                    </div>
+                    
+                    <div class="survey-section">
+                        <label class="form-label required" data-key="q3">Do you own tools?</label>
+                        <div class="option-group" data-name="own_tools">
+                            <input type="radio" id="tools-all" name="own_tools" value="all" required>
+                            <label for="tools-all" data-key="optTools1">Yes, all</label>
+                            <input type="radio" id="tools-some" name="own_tools" value="some">
+                            <label for="tools-some" data-key="optTools2">Some</label>
+                            <input type="radio" id="tools-none" name="own_tools" value="none">
+                            <label for="tools-none" data-key="optTools3">None</label>
+                        </div>
+                    </div>
+
+                    <div class="survey-section">
+                        <label class="form-label required" data-key="q4">Available hours?</label>
+                        <div class="option-group" data-name="available_hours">
+                            <input type="radio" id="hours-full" name="available_hours" value="full-time" required>
+                            <label for="hours-full" data-key="optHours1">Full-time (9-5)</label>
+                            <input type="radio" id="hours-flexible" name="available_hours" value="flexible">
+                            <label for="hours-flexible" data-key="optHours2">Flexible/Part-time</label>
+                            <input type="radio" id="hours-weekends" name="available_hours" value="weekends">
+                            <label for="hours-weekends" data-key="optHours3">Weekends only</label>
+                        </div>
+                    </div>
+                    
+                    <div class="survey-section">
+                        <label class="form-label required" data-key="q5">How do you travel?</label>
+                        <div class="option-group" data-name="travel_mode">
+                            <input type="radio" id="travel-own" name="travel_mode" value="own_vehicle" required>
+                            <label for="travel-own" data-key="optTravel1">Own vehicle</label>
+                            <input type="radio" id="travel-public" name="travel_mode" value="public_transport">
+                            <label for="travel-public" data-key="optTravel2">Public transport</label>
+                            <input type="radio" id="travel-walk" name="travel_mode" value="walk">
+                            <label for="travel-walk" data-key="optTravel3">Walk/Cycle</label>
+                        </div>
+                    </div>
+                    
+                    <div class="survey-section">
+                        <label class="form-label required" data-key="q6">Your commitment and reliability?</label>
+                        <div class="option-group" data-name="reliability">
+                            <input type="radio" id="rel-complete-all" name="reliability" value="complete_all" required>
+                            <label for="rel-complete-all" data-key="optRel1">Complete all assigned work</label>
+                            <input type="radio" id="rel-usually-complete" name="reliability" value="usually_complete">
+                            <label for="rel-usually-complete" data-key="optRel2">Usually complete, rarely miss</label>
+                            <input type="radio" id="rel-flexible" name="reliability" value="flexible">
+                            <label for="rel-flexible" data-key="optRel3">Flexible commitment</label>
+                        </div>
+                    </div>
+                    
+                    <div class="survey-section">
+                        <label class="form-label" for="special_notes" data-key="q7">Special notes or preferences</label>
+                        <textarea id="special_notes" name="special_notes" rows="3" placeholder="I prefer nearby jobs..." class="form-control"></textarea>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="back-button" onclick="window.prevStep()" class="btn btn-secondary hidden" data-key="back-button-text">Back</button>
+                    <button type="button" id="next-button" onclick="window.nextStep()" class="btn btn-primary" data-key="nextText">Next</button>
+                </div>
+            </form>
+            
+            <p class="form-footer">
+                <span data-key="already-have-account">Already have an account?</span>
+                <a href="33ConsumerSign.html" data-key="signIn">Sign In</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // --- TRANSLATION DATA ---
+        const translations = {
+            en: {
+                back: "Back to Gateway", header: "Worker Registration", subheader: "Join the platform for fair wages and social security.",
+                step1Title: "Step 1: Contact & ID Verification", step2Title: "Step 2: Skill & Availability Survey",
+                step1Subtitle: "Personal & Contact Details", step2Subtitle: "Skill, Experience & Availability",
+                backButtonText: "Back", nextText: "Next", finishText: "Register Account",
+                labelName: "Full Name", labelPhone: "Mobile Number (10 Digits)", labelAge: "Age (18-70)", labelAadhaar: "Aadhaar Number (12 Digits)", labelPan: "PAN Number (10 Chars)",
+                q1: "What's your main skill?", q2: "How many years experience?", q3: "Do you own tools?", q4: "Available hours?", q5: "How do you travel?", q6: "Your commitment and reliability?", q7: "Special notes or preferences",
+                optPlumber: "🚰 Plumber", optElectrician: "🔌 Electrician", optCarpenter: "𪚈 Carpenter", optPainter: "🎨 Painter",
+                optExp1: "Less than 6 months", optExp2: "1-3 years", optExp3: "5+ years",
+                optTools1: "Yes, all", optTools2: "Some", optTools3: "None", 
+                optHours1: "Full-time (9-5)", optHours2: "Flexible/Part-time", optHours3: "Weekends only",
+                optTravel1: "Own vehicle", optTravel2: "Public transport", optTravel3: "Walk/Cycle",
+                optRel1: "Complete all assigned work", optRel2: "Usually complete, rarely miss", optRel3: "Flexible commitment",
+                alreadyHaveAccount: "Already have an account?", signIn: "Sign In",
+                errorFill: "Please fill in all the required details for the current step.",
+            },
+            hi: {
+                back: "गेटवे पर वापस जाएँ", header: "श्रमिक पंजीकरण", subheader: "उचित वेतन और सामाजिक सुरक्षा के लिए प्लेटफॉर्म से जुड़ें।",
+                step1Title: "चरण 1: संपर्क और पहचान सत्यापन", step2Title: "चरण 2: कौशल और उपलब्धता सर्वेक्षण",
+                step1Subtitle: "व्यक्तिगत और संपर्क विवरण", step2Subtitle: "कौशल, अनुभव और उपलब्धता",
+                backButtonText: "पीछे", nextText: "आगे", finishText: "खाता पंजीकृत करें",
+                labelName: "पूरा नाम", labelPhone: "मोबाइल नंबर (10 अंक)", labelAge: "उम्र (18-70)", labelAadhaar: "आधार नंबर (12 अंक)", labelPan: "पैन नंबर (10 अक्षर)",
+                q1: "आपका मुख्य कौशल क्या है?", q2: "कितने वर्षों का अनुभव है?", q3: "क्या आपके पास उपकरण हैं?", q4: "उपलब्ध घंटे?", q5: "आप कैसे यात्रा करते हैं?", q6: "आपकी प्रतिबद्धता और विश्वसनीयता?", q7: "विशेष नोट्स या प्राथमिकताएं",
+                optPlumber: "🚰 नलसाज", optElectrician: "🔌 बिजली मिस्त्री", optCarpenter: "𪚈 बढ़ई", optPainter: "🎨 पेंटर",
+                optExp1: "6 महीने से कम", optExp2: "1-3 साल", optExp3: "5+ साल",
+                optTools1: "हाँ, सभी", optTools2: "कुछ", optTools3: "कोई नहीं", 
+                optHours1: "पूर्णकालिक (9-5)", optHours2: "लचीला/अंशकालिक", optHours3: "केवल सप्ताहांत",
+                optTravel1: "खुद का वाहन", optTravel2: "सार्वजनिक परिवहन", optTravel3: "चलना/साइकिल",
+                optRel1: "सभी सौंपे गए कार्य पूरे करें", optRel2: "आमतौर पर पूरे करें, शायद ही कभी चूकें", optRel3: "लचीली प्रतिबद्धता",
+                alreadyHaveAccount: "क्या आपके पास पहले से खाता है?", signIn: "साइन इन करें",
+                errorFill: "कृपया वर्तमान चरण के लिए सभी आवश्यक विवरण भरें।",
+            },
+            pa: {
+                back: "ਗੇਟਵੇ 'ਤੇ ਵਾਪਸ ਜਾਓ", header: "ਵਰਕਰ ਰਜਿਸਟ੍ਰੇਸ਼ਨ", subheader: "ਸਹੀ ਤਨਖਾਹ ਅਤੇ ਸਮਾਜਿਕ ਸੁਰੱਖਿਆ ਲਈ ਪਲੇਟਫਾਰਮ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ।",
+                step1Title: "ਕਦਮ 1: ਸੰਪਰਕ ਅਤੇ ID ਪੁਸ਼ਟੀਕਰਨ", step2Title: "ਕਦਮ 2: ਹੁਨਰ ਅਤੇ ਉਪਲਬਧਤਾ ਸਰਵੇਖਣ",
+                step1Subtitle: "ਨਿੱਜੀ ਅਤੇ ਸੰਪਰਕ ਵੇਰਵੇ", step2Subtitle: "ਹੁਨਰ, ਤਜਰਬਾ ਅਤੇ ਉਪਲਬਧਤਾ",
+                backButtonText: "ਪਿੱਛੇ", nextText: "ਅੱਗੇ", finishText: "ਖਾਤਾ ਰਜਿਸਟਰ ਕਰੋ",
+                labelName: "ਪੂਰਾ ਨਾਮ", labelPhone: "ਮੋਬਾਈਲ ਨੰਬਰ (10 ਅੰਕ)", labelAge: "ਉਮਰ (18-70)", labelAadhaar: "ਆਧਾਰ ਨੰਬਰ (12 ਅੰਕ)", labelPan: "ਪੈਨ ਨੰਬਰ (10 ਅੱਖਰ)",
+                q1: "ਤੁਹਾਡਾ ਮੁੱਖ ਹੁਨਰ ਕੀ ਹੈ?", q2: "ਕਿੰਨੇ ਸਾਲਾਂ ਦਾ ਤਜਰਬਾ ਹੈ?", q3: "ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਸੰਦ ਹਨ?", q4: "ਉਪਲਬਧ ਘੰਟੇ?", q5: "ਤੁਸੀਂ ਕਿਵੇਂ ਸਫ਼ਰ ਕਰਦੇ ਹੋ?", q6: "ਤੁਹਾਡੀ ਵਚਨਬੱਧਤਾ ਅਤੇ ਭਰੋਸੇਯੋਗਤਾ?", q7: "ਵਿਸ਼ੇਸ਼ ਨੋਟ ਜਾਂ ਤਰਜੀਹਾਂ",
+                optPlumber: "🚰 ਪਲੰਬਰ", optElectrician: "🔌 ਬਿਜਲੀ ਮਿਸਤਰੀ", optCarpenter: "𪚈 ਤਰਖਾਣ", optPainter: "🎨 ਪੇਂਟਰ",
+                optExp1: "6 ਮਹੀਨਿਆਂ ਤੋਂ ਘੱਟ", optExp2: "1-3 ਸਾਲ", optExp3: "5+ ਸਾਲ",
+                optTools1: "ਹਾਂ, ਸਾਰੇ", optTools2: "ਕੁਝ", optTools3: "ਕੋਈ ਨਹੀਂ", 
+                optHours1: "ਪੂਰਾ ਸਮਾਂ (9-5)", optHours2: "ਲਚਕਦਾਰ/ਪਾਰਟ-ਟਾਈਮ", optHours3: "ਸਿਰਫ਼ ਵੀਕੈਂਡ",
+                optTravel1: "ਆਪਣਾ ਵਾਹਨ", optTravel2: "ਜਨਤਕ ਆਵਾਜਾਈ", optTravel3: "ਪੈਦਲ/ਸਾਈਕਲ",
+                optRel1: "ਸਾਰੇ ਅਸਾਈਨ ਕੀਤੇ ਕੰਮ ਪੂਰੇ ਕਰੋ", optRel2: "ਆਮ ਤੌਰ 'ਤੇ ਪੂਰੇ ਕਰੋ, ਘੱਟ ਹੀ ਛੱਡੋ", optRel3: "ਲਚਕਦਾਰ ਵਚਨਬੱਧਤਾ",
+                alreadyHaveAccount: "ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਹੀ ਖਾਤਾ ਹੈ?", signIn: "ਸਾਈਨ ਇਨ ਕਰੋ",
+                errorFill: "ਕਿਰਪਾ ਕਰਕੇ ਮੌਜੂਦਾ ਕਦਮ ਲਈ ਸਾਰੇ ਲੋੜੀਂਦੇ ਵੇਰਵੇ ਭਰੋ।",
+            }
+        };
+
+        // --- GLOBAL STATE, FUNCTIONS, and INITIALIZATION (Simplified) ---
+        let currentStep = 1;
+        const totalSteps = 2; // Now 2 steps
+        const form = document.getElementById('worker-form');
+        let currentLang = localStorage.getItem('worklink_language') || 'en';
+
+        window.updateLanguage = function(newLang) {
+            currentLang = newLang;
+            localStorage.setItem('worklink_language', newLang);
+            updateUI();
+        }
+        
+        function updateUI() {
+            const langTexts = translations[currentLang];
+            
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (langTexts[key]) {
+                    el.textContent = langTexts[key];
+                }
+            });
+            
+            const nextButton = document.getElementById('next-button');
+            nextButton.textContent = (currentStep < totalSteps) ? langTexts.nextText : langTexts.finishText;
+            document.getElementById('progress-bar').style.width = `${(currentStep / totalSteps) * 100}%`;
+            document.getElementById('step-title').textContent = langTexts[`step${currentStep}Title`];
+            
+            document.getElementById('back-button').classList.toggle('hidden', currentStep === 1);
+        }
+
+        function updateStep(newStep) {
+            document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`step-${newStep}`).classList.remove('hidden');
+            currentStep = newStep;
+            updateUI();
+        }
+
+        function validateStep(step) {
+            const currentFormStep = document.getElementById(`step-${step}`);
+            const requiredInputs = currentFormStep.querySelectorAll('[required]:not(input[type="radio"])');
+            
+            for (const input of requiredInputs) {
+                if (!input.checkValidity()) {
+                    input.reportValidity();
+                    return false;
+                }
+            }
+
+            if (step === 1) {
+                const phone = document.getElementById('phone').value.trim();
+                const aadhaar = document.getElementById('aadhaar').value.trim();
+                const pan = document.getElementById('pan').value.trim();
+                const age = document.getElementById('age').value;
+                
+                if (phone.length !== 10 || aadhaar.length !== 12 || pan.length !== 10 || parseInt(age) < 18 || parseInt(age) > 70) {
+                    alert(translations[currentLang].errorFill); // Use a generic error message
+                    return false;
+                }
+            } else if (step === 2) {
+                // Check all survey radios marked as required in HTML
+                const requiredRadios = currentFormStep.querySelectorAll('.survey-section [required]');
+                for (const radio of requiredRadios) {
+                    const groupName = radio.name;
+                    if (!form.querySelector(`input[name="${groupName}"]:checked`)) {
+                        alert(translations[currentLang].errorFill);
+                        return false;
+                    }
+                }
+            }
+            
+            return true;
+        }
+
+        window.nextStep = function() {
+            if (validateStep(currentStep)) {
+                if (currentStep < totalSteps) {
+                    updateStep(currentStep + 1);
+                } else {
+                    // Final Submission
+                    submitForm();
+                }
+            }
+        }
+
+        window.prevStep = function() {
+            if (currentStep > 1) {
+                updateStep(currentStep - 1);
+            }
+        }
+        
+        function submitForm() {
+            const successMessage = document.getElementById('status-message');
+            successMessage.textContent = translations[currentLang].finishText + " Complete! Redirecting...";
+            successMessage.classList.add('success');
+            
+            // Simulation
+            setTimeout(() => {
+                window.location.href = "66Dashboard.html"; 
+            }, 1500);
+        }
+
+        window.onload = function() {
+            document.getElementById('language-select').value = currentLang;
+            updateStep(1); 
+        };
+    </script>
+</body>
+</html>
