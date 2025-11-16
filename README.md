@@ -66,7 +66,7 @@ Why We Used It: Chosen for quick setup and real-time data persistence (simulated
 ▶️ Setup and Running Locally
 To run this prototype on your local machine:
 Clone the repository:
-git clone [Your Repository URL]
+git clone: (https://github.com/Ubbiimaliik/Worklink-Platform.git)
 
 
 Open the project folder.
